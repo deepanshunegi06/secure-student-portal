@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, field_error %}
+{% block title %}Edit Profile &middot; Secure Student Portal{% endblock %}
+{% block container_class %}narrow-page{% endblock %}
+{% block content %}
+<div class="grid grid-3">
+  <div class="card span-2">
+    <span class="eyebrow">{{ icon('user-round') }} Profile</span>
+    <h2>Edit your details</h2>
+    <p class="muted">Only these four fields can be changed. Anything else sent in the request (such as <code>role=admin</code>) is ignored and logged as tampering.</p>
+    <form method="post" action="{{ url_for('profile.edit') }}" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Full name
+        <input name="full_name" value="{{ form['full_name'] }}" required maxlength="60" pattern="[A-Za-z]+( [A-Za-z]+)*" {% if errors.get('full_name') %}class="is-invalid"{% endif %}>
+        {{ field_error(errors, 'full_name') }}
+      </label>
+      <div class="row">
+        <label>Branch
+          <select name="branch">{% for b in branches %}<option value="{{ b }}" {% if form['branch']==b %}selected{% endif %}>{{ b }}</option>{% endfor %}</select>
+          {{ field_error(errors, 'branch') }}
+        </label>
+        <label>Semester
+          <select name="semester">{% for s in semesters %}<option value="{{ s }}" {% if form['semester']|string==s|string %}selected{% endif %}>Semester {{ s }}</option>{% endfor %}</select>
+          {{ field_error(errors, 'semester') }}
+        </label>
+      </div>
+      <label>Mobile (optional)
+        <input name="phone" value="{{ form['phone'] or '' }}" maxlength="10" pattern="[6-9][0-9]{9}" inputmode="numeric" {% if errors.get('phone') %}class="is-invalid"{% endif %}>
+        {{ field_error(errors, 'phone') }}
+      </label>
+      <div class="hero-actions">
+        <button type="submit" class="btn">{{ icon('check') }}Save changes</button>
+        <a href="{{ url_for('profile.view') }}" class="btn btn-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+  <div class="card">
+    <h3>{{ icon('lock-keyhole') }} Locked fields</h3>
+    <p class="muted small">Identity fields can only be changed by the college office. This prevents account takeover through a hijacked session.</p>
+    <div class="sec-item"><span>{{ icon('mail') }}Email</span><span class="mono small">{{ g.user['email'] }}</span></div>
+    <div class="sec-item"><span>{{ icon('id-card') }}Roll number</span><span class="mono small">{{ g.user['roll_number'] }}</span></div>
+    <div class="sec-item"><span>{{ icon('user-round') }}Gender</span><span class="small">{{ g.user['gender'] }}</span></div>
+  </div>
+</div>
+{% endblock %}

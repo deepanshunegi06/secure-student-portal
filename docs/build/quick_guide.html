@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Secure Student Portal – Run &amp; Demo Guide</title>
+<style>
+@font-face { font-family: Inter; src: url("../../app/static/fonts/InterVariable.woff2"); font-weight: 100 900; }
+@page { size: A4; margin: 14mm 14mm 14mm 14mm; }
+* { box-sizing: border-box; }
+body { font-family: Inter, -apple-system, sans-serif; color: #0f172a; font-size: 9.6pt; line-height: 1.38; margin: 0; }
+h1 { font-size: 20pt; margin: 0 0 2px; color: #0b1733; letter-spacing: -.02em; }
+h2 { font-size: 12.5pt; margin: 11px 0 5px; color: #0b1733; display: flex; align-items: center; gap: 8px; }
+h2 .n { background: #2a78d6; color: #fff; border-radius: 6px; padding: 1px 8px; font-size: 10pt; }
+h3 { font-size: 10.5pt; margin: 0 0 4px; color: #1c5cab; }
+.sub { color: #5b6577; margin: 0 0 12px; }
+.hero { background: #0b1733; color: #dbe5f7; border-radius: 12px; padding: 12px 16px; margin-bottom: 8px; }
+.hero h1 { color: #fff; }
+.hero .sub { color: #a9b9d6; margin: 0; }
+.pill { display: inline-block; background: #2a78d6; color: #fff; border-radius: 99px; padding: 1px 9px; font-size: 8pt; font-weight: 700; margin-bottom: 6px; letter-spacing: .04em; }
+.step { display: grid; grid-template-columns: 22px 1fr; gap: 8px; margin: 3px 0 6px; break-inside: avoid; }
+.step .num { width: 22px; height: 22px; border-radius: 50%; background: #eef5fe; color: #1c5cab; font-weight: 800; font-size: 9pt; display: grid; place-items: center; }
+pre { background: #0f1b38; color: #e6edf9; border-radius: 7px; padding: 6px 10px; font-family: "SF Mono", Menlo, monospace; font-size: 7.9pt; margin: 3px 0 2px; white-space: pre; overflow: hidden; }
+pre .c { color: #7d8db0; }
+code { font-family: "SF Mono", Menlo, monospace; font-size: 8.8pt; background: #eef2f8; padding: 1px 5px; border-radius: 4px; }
+.muted { color: #5b6577; font-size: 9pt; }
+table { width: 100%; border-collapse: collapse; font-size: 8.8pt; margin: 4px 0 2px; }
+th { text-align: left; background: #0b1733; color: #fff; padding: 4px 7px; font-weight: 600; }
+td { padding: 4px 7px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+tr:nth-child(even) td { background: #f8fafc; }
+.ok { color: #0b6b1b; font-weight: 700; }
+.box { border: 1px solid #e2e8f0; border-radius: 10px; padding: 7px 10px; margin: 8px 0; break-inside: avoid; background: #fff; }
+.tip { background: #fff6e0; border-color: #f5dc9c; }
+.good { background: #ecf8ee; border-color: #bfe6c5; }
+.demo { border: 1px solid #e2e8f0; border-radius: 10px; margin: 0 0 9px; break-inside: avoid; overflow: hidden; }
+.demo .head { display: flex; justify-content: space-between; align-items: center; background: #f2f5fa; padding: 6px 11px; border-bottom: 1px solid #e2e8f0; }
+.demo .head b { font-size: 10.5pt; color: #0b1733; }
+.demo .time { font-size: 8.4pt; font-weight: 700; color: #1c5cab; background: #eef5fe; border-radius: 99px; padding: 1px 9px; }
+.demo .body { padding: 7px 11px 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.demo .lbl { font-size: 7.6pt; font-weight: 800; letter-spacing: .07em; color: #5b6577; text-transform: uppercase; margin-bottom: 2px; }
+.demo ol { margin: 0; padding-left: 16px; }
+.demo li { margin-bottom: 2px; }
+.say { font-style: italic; color: #1f2a44; border-left: 3px solid #2a78d6; padding-left: 8px; }
+.feat { font-size: 8.6pt; color: #0b6b1b; font-weight: 600; margin-top: 4px; }
+.pagebreak { break-before: page; }
+.foot { margin-top: 10px; color: #8a94a6; font-size: 8pt; text-align: center; }
+</style></head>
+<body>
+
+<div class="hero">
+  <span class="pill">CAPSTONE · QUICK GUIDE</span>
+  <h1>Secure Student Portal: Run &amp; Demo Guide</h1>
+  <p class="sub">Part 1: Terminal commands (every one tested on this Mac) · Part 2: a 10-minute live demo, feature by feature</p>
+</div>
+
+<h2><span class="n">1</span> Start the app (copy each command into Terminal)</h2>
+<p class="muted" style="margin:0">Open <b>Terminal</b> (Cmd + Space → type "Terminal" → Enter). Paste one command at a time and press Enter.</p>
+
+<div class="step"><span class="num">1</span><div>
+  <b>Go to the project folder</b>
+  <pre>cd ~/Documents/Codex/2026-11-17/bro-give-me-a-prompt-for/claude-handoff/secure-student-portal</pre>
+</div></div>
+
+<div class="step"><span class="num">2</span><div>
+  <b>Reset the demo data</b> <span class="muted">(fresh accounts and attack history; do this before every presentation)</span>
+  <pre>.venv312/bin/python scripts/seed_demo.py</pre>
+  <span class="muted">You should see <code>Created 4 demo accounts</code>.</span>
+</div></div>
+
+<div class="step"><span class="num">3</span><div>
+  <b>Start the app</b> <span class="muted">(keep this Terminal window open while presenting)</span>
+  <pre>.venv312/bin/python run.py</pre>
+  <span class="muted">Then open <b>http://127.0.0.1:5050</b> in Chrome. Zoom to 125% with Cmd +.</span>
+</div></div>
+
+<div class="step"><span class="num">4</span><div>
+  <b>Stop the app</b> when you're done: click the Terminal window and press <code>Ctrl + C</code>.
+</div></div>
+
+<h2><span class="n">2</span> Demo logins</h2>
+<table>
+  <tr><th>Role</th><th>Email (or roll number)</th><th>Password</th><th>Use it to show</th></tr>
+  <tr><td><b>Admin</b></td><td>admin@college.edu</td><td><code>bright copper lantern harbor</code></td><td>Monitoring dashboard</td></tr>
+  <tr><td>Student</td><td>asha.verma@college.edu</td><td><code>purple mango river desk</code></td><td>Profile page</td></tr>
+  <tr><td>Student (locked)</td><td>rahul.mehta@college.edu</td><td><code>silent orbit cactus parade</code></td><td>Lockout + admin Unlock</td></tr>
+  <tr><td>Student</td><td>neha.iyer@college.edu</td><td><code>velvet thunder maple quiz</code></td><td>Spare account</td></tr>
+</table>
+
+<h2><span class="n">3</span> Proof commands (if your professor asks to see the tests)</h2>
+<p class="muted" style="margin:0">Open a <b>second</b> Terminal tab (Cmd + T), run the <code>cd</code> command from step 1, then:</p>
+<table>
+  <tr><th style="width:52%">Command</th><th>What it shows</th><th>Expected result</th></tr>
+  <tr><td><code>.venv312/bin/pytest</code></td><td>All automated tests</td><td class="ok">206 passed</td></tr>
+  <tr><td><code>scripts/run_security_checks.sh</code></td><td>Tests + Bandit + Semgrep + pip-audit (~1 min)</td><td class="ok">0 High · 0 findings · No known vulnerabilities</td></tr>
+  <tr><td><code>.venv312/bin/python demos/sqli_comparison.py</code></td><td>Vulnerable vs secure SQL in the terminal</td><td class="ok">Vulnerable: LOGGED IN · Secure: login failed</td></tr>
+  <tr><td><code>open security-reports/zap-report.html</code></td><td>The OWASP ZAP scan report</td><td class="ok">0 High alerts</td></tr>
+  <tr><td><code>open docs</code></td><td>Report (.docx), slides (.pptx), guides</td><td>Opens the folder</td></tr>
+</table>
+
+<div class="box tip"><h3>If something goes wrong</h3>
+<table>
+  <tr><td style="width:42%"><b>"Address already in use"</b> when starting</td><td>Run <code>lsof -ti tcp:5050 | xargs kill</code>, then step 3 again</td></tr>
+  <tr><td><b>"Too many attempts"</b> on login or in the lab</td><td>That's the rate limiter, a security feature! Say so, wait 60 seconds</td></tr>
+  <tr><td><b>Session expired</b> mid-demo</td><td>That's the 15-minute auto-timeout. Just log in again</td></tr>
+  <tr><td><b>Admin account locked</b> / data messed up</td><td><code>Ctrl + C</code>, run step 2, then step 3</td></tr>
+</table></div>
+
+<div class="pagebreak"></div>
+
+<div class="hero">
+  <span class="pill">PART 2</span>
+  <h1>The 10-Minute Live Demo</h1>
+  <p class="sub">Follow the boxes in order. Left side = what to click. Right side = what to say.</p>
+</div>
+
+<div class="demo"><div class="head"><b>1 · Home page: the overview</b><span class="time">0:00 – 1:00</span></div><div class="body">
+  <div><div class="lbl">Do</div><ol><li>Open <code>http://127.0.0.1:5050</code></li><li>Point at the <b>scorecard</b> on the right</li><li>Scroll to the <b>OWASP Top 10</b> cards</li></ol></div>
+  <div><div class="lbl">Say</div><div class="say">"A secure student registration and login portal. 206 tests pass, 45 of 45 attacks are blocked, ZAP found 0 high-risk issues, and it covers all 10 OWASP 2025 categories."</div>
+  <div class="feat">✔ Brief: the full project · Extra: OWASP 2025</div></div>
+</div></div>
+
+<div class="demo"><div class="head"><b>2 · Registration: validation &amp; password security</b><span class="time">1:00 – 3:00</span></div><div class="body">
+  <div><div class="lbl">Do</div><ol><li>Click <b>Register</b></li><li>Name = <code>R2D2</code> → <b>Create account</b> → red error</li><li>Password = <code>Password123!</code> → wait 2 seconds</li><li>Change it to <code>orange kite piano meadow</code> → all ticks green</li></ol></div>
+  <div><div class="lbl">Say</div><div class="say">"Every field is whitelist-checked on the server. Names allow only letters. This password is in ~300,000 real breaches, so it's rejected. Passwords follow the NIST 2025 standard: long passphrases, hashed with Argon2id."</div>
+  <div class="feat">✔ Brief: registration, validation, whitelist, hashing · Extra: breach check</div></div>
+</div></div>
+
+<div class="demo"><div class="head"><b>3 · Login: attacks fail</b><span class="time">3:00 – 5:00</span></div><div class="body">
+  <div><div class="lbl">Do</div><ol><li>Click <b>Log in</b></li><li>Type <code>' OR '1'='1</code> in <b>both</b> boxes → Log in</li><li>Type <code>rahul.mehta@college.edu</code> + any password</li><li>Log in as <b>Asha</b> (student)</li></ol></div>
+  <div><div class="lbl">Say</div><div class="say">"The classic SQL injection from the brief fails: I use parameterised queries. Rahul is locked after a brute-force attack, yet the message is identical, so attackers can't tell which accounts exist. Every failure is logged."</div>
+  <div class="feat">✔ Brief: login, SQL injection, failed-login logging · Extra: lockout</div></div>
+</div></div>
+
+<div class="demo"><div class="head"><b>4 · Student profile &amp; session timeout</b><span class="time">5:00 – 6:00</span></div><div class="body">
+  <div><div class="lbl">Do</div><ol><li>Show Asha's <b>profile</b> + "Where you're signed in"</li><li>Point at the <b>timer</b> in the top bar</li><li>Click <b>Edit profile</b> (only 4 fields)</li><li>Click <b>Logout</b></li></ol></div>
+  <div><div class="lbl">Say</div><div class="say">"Students see only their own data and can edit only four fields; email and roll number are locked. The session ends automatically after 15 minutes idle, with a warning first."</div>
+  <div class="feat">✔ Brief: profile, limited update, sessions, auto timeout</div></div>
+</div></div>
+
+<div class="demo"><div class="head"><b>5 · Security Lab: the "wow" moment</b><span class="time">6:00 – 8:00</span></div><div class="body">
+  <div><div class="lbl">Do</div><ol><li>Click <b>Security Lab</b></li><li>Click the <code>' OR '1'='1</code> button</li><li>Click <b>UNION dump passwords</b></li><li>Open <b>Brute Force</b> → <b>Launch brute-force attack</b></li></ol></div>
+  <div><div class="lbl">Say</div><div class="say">"Left: the vulnerable code from the brief. The attacker logs in as admin, then dumps every password. Right: my code. Same attack, blocked. And after 5 wrong guesses even the correct password is refused."</div>
+  <div class="feat">✔ Extra: live, side-by-side attack demos (sandboxed)</div></div>
+</div></div>
+
+<div class="demo"><div class="head"><b>6 · Admin monitoring dashboard</b><span class="time">8:00 – 9:30</span></div><div class="body">
+  <div><div class="lbl">Do</div><ol><li>Log in as <b>admin</b></li><li>Click <b>Monitoring</b></li><li>Point at the charts + <b>Top attacking IPs</b></li><li>Click <b>Unlock</b> next to Rahul</li></ol></div>
+  <div><div class="lbl">Say</div><div class="say">"Every attack you just saw is recorded: failed logins, blocked attacks, attacker IPs. The admin can respond by unlocking accounts or revoking a stolen session instantly."</div>
+  <div class="feat">✔ Brief: logging · Extra: OWASP A09 monitoring + response</div></div>
+</div></div>
+
+<div class="demo"><div class="head"><b>7 · Close</b><span class="time">9:30 – 10:00</span></div><div class="body">
+  <div><div class="lbl">Do</div><ol><li>(Optional) click <b>Test Report</b> in the top bar</li></ol></div>
+  <div><div class="lbl">Say</div><div class="say">"Every requirement in the brief is done, the app follows the 2025 standards, and the security is proven by SonarQube, ZAP, Burp-style tests and 206 automated tests. Thank you, I'm happy to take questions."</div></div>
+</div></div>
+
+<div class="box good"><h3>Short on time?</h3>Skip box 4. <b>Never skip box 5</b> (Security Lab); it's the strongest part of the demo.
+Detailed answers to likely questions: <code>docs/PRESENTATION_GUIDE.md</code> → section 3.</div>
+
+<p class="foot">Secure Student Registration &amp; Login Portal · Capstone · All commands verified on this Mac</p>
+</body></html>

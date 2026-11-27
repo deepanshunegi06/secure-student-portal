@@ -1,0 +1,6 @@
+{% from "_macros.html" import icon %}
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}
+    <div class="alert alert-{{ category }}" role="alert">{{ icon({'success':'circle-check','danger':'circle-x','warning':'triangle-alert'}.get(category, 'info')) }}<span>{{ message }}</span></div>
+  {% endfor %}
+{% endwith %}

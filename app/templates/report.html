@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}Security Test Report &middot; Secure Student Portal{% endblock %}
+{% block content %}
+{% set s = summary %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow">{{ icon('scan-search') }} Verification</span>
+    <h2>Security test report</h2>
+    <p>Results of every tool required by the brief, plus extra checks.{% if s.generated_at %} Generated {{ s.generated_at[:16]|replace('T',' ') }}.{% endif %}</p>
+  </div>
+  <span class="chip chip-good">{{ icon('shield-check') }}0 high-risk findings across all tools</span>
+</div>
+
+<div class="grid grid-4">
+  <div class="stat"><div class="stat-top">Automated tests {{ icon('list-checks') }}</div><span class="num">{{ s.tests.passed }}</span><span class="sub">passed &middot; {{ s.tests.failed }} failed</span></div>
+  <div class="stat"><div class="stat-top">Code coverage {{ icon('code-xml') }}</div><span class="num">{{ s.tests.coverage }}%</span><span class="sub">of application code</span></div>
+  <div class="stat"><div class="stat-top">Attacks blocked {{ icon('syringe') }}</div><span class="num">{{ s.attack_sim.passed }}/{{ s.attack_sim.total }}</span><span class="sub">live attack simulation</span></div>
+  <div class="stat"><div class="stat-top">High / critical issues {{ icon('bug') }}</div><span class="num">{{ s.zap.high + s.bandit.high + s.sonarqube.vulnerabilities }}</span><span class="sub">ZAP + SonarQube + Bandit</span></div>
+</div>
+
+<h3 class="stack-top">Tools required by the brief</h3>
+<div class="grid grid-3">
+  <div class="card tool-card">
+    <div class="tool-top"><span class="tool-logo">{{ icon('gauge', 'icon-lg') }}</span><div><h3>SonarQube</h3><p>Static analysis &middot; Community Build 26.11</p></div></div>
+    <span class="status {{ 'status-good' if s.sonarqube.gate == 'PASSED' else 'status-bad' }}">{{ icon('circle-check' if s.sonarqube.gate == 'PASSED' else 'circle-x') }}Quality Gate {{ s.sonarqube.gate }}</span>
+    <ul>
+      <li>Bugs: <b>{{ s.sonarqube.bugs }}</b> &middot; Vulnerabilities: <b>{{ s.sonarqube.vulnerabilities }}</b></li>
+      <li>Security hotspots: <b>{{ s.sonarqube.hotspots }}</b> &middot; Code smells: <b>{{ s.sonarqube.code_smells }}</b></li>
+      <li>Ratings: Security <b>{{ s.sonarqube.security_rating }}</b> &middot; Reliability <b>{{ s.sonarqube.reliability_rating }}</b> &middot; Maintainability <b>{{ s.sonarqube.maintainability_rating }}</b></li>
+      <li>Coverage measured by SonarQube: <b>{{ s.sonarqube.coverage }}%</b></li>
+    </ul>
+    <a class="btn btn-outline btn-sm" href="{{ url_for('report_file', name='sonarqube-report.md') }}">{{ icon('download') }}Download report</a>
+  </div>
+  <div class="card tool-card">
+    <div class="tool-top"><span class="tool-logo">{{ icon('bug', 'icon-lg') }}</span><div><h3>OWASP ZAP</h3><p>Authenticated spider + active scan &middot; 2.17</p></div></div>
+    <span class="status {{ 'status-good' if s.zap.high == 0 else 'status-bad' }}">{{ icon('circle-check' if s.zap.high == 0 else 'circle-x') }}{{ s.zap.high }} High &middot; {{ s.zap.medium }} Medium &middot; {{ s.zap.low }} Low</span>
+    <ul>
+      {% for a in s.zap.alerts %}<li><b>{{ a.risk }}</b>: {{ a.name }}{% if a.note %} <span class="muted">({{ a.note }})</span>{% endif %}</li>{% endfor %}
+    </ul>
+    <a class="btn btn-outline btn-sm" href="{{ url_for('report_file', name='zap-report.html') }}" target="_blank" rel="noopener">{{ icon('file-text') }}Open full ZAP report</a>
+  </div>
+  <div class="card tool-card">
+    <div class="tool-top"><span class="tool-logo">{{ icon('scan-search', 'icon-lg') }}</span><div><h3>Burp Suite-style tests</h3><p>Request tampering, automated &middot; Python</p></div></div>
+    <span class="status {{ 'status-good' if s.attack_sim.passed == s.attack_sim.total else 'status-bad' }}">{{ icon('circle-check') }}{{ s.attack_sim.passed }}/{{ s.attack_sim.total }} attacks blocked</span>
+    <ul>
+      <li>SQL injection on login and registration</li>
+      <li>Brute force, lockout, rate limiting, user enumeration</li>
+      <li>Session fixation, cookie replay after logout, CSRF</li>
+      <li>Mass assignment, IDOR, open redirect, XSS, headers</li>
+    </ul>
+    <a class="btn btn-outline btn-sm" href="{{ url_for('report_file', name='attack-simulation-report.md') }}">{{ icon('download') }}Download report</a>
+  </div>
+</div>
+
+<h3 class="stack-top">Additional checks (beyond the brief)</h3>
+<div class="grid grid-3">
+  <div class="card tool-card">
+    <div class="tool-top"><span class="tool-logo">{{ icon('code-xml', 'icon-lg') }}</span><div><h3>Bandit</h3><p>Python security linter</p></div></div>
+    <span class="status status-good">{{ icon('circle-check') }}{{ s.bandit.high }} High &middot; {{ s.bandit.medium }} Medium</span>
+    <ul><li>{{ s.bandit.low }} Low findings, reviewed: deliberate MD5/SHA-1 in the lab demo and the HIBP k-anonymity protocol.</li></ul>
+    <a class="btn btn-outline btn-sm" href="{{ url_for('report_file', name='bandit-report.txt') }}">{{ icon('download') }}Download</a>
+  </div>
+  <div class="card tool-card">
+    <div class="tool-top"><span class="tool-logo">{{ icon('shield', 'icon-lg') }}</span><div><h3>Semgrep</h3><p>OWASP Top 10, Flask &amp; secrets rules</p></div></div>
+    <span class="status {{ 'status-good' if s.semgrep.findings == 0 else 'status-warn' }}">{{ icon('circle-check' if s.semgrep.findings == 0 else 'triangle-alert') }}{{ s.semgrep.findings }} findings</span>
+    <ul><li>{{ s.semgrep.rules }} rules run over the application source.</li></ul>
+    <a class="btn btn-outline btn-sm" href="{{ url_for('report_file', name='semgrep-report.txt') }}">{{ icon('download') }}Download</a>
+  </div>
+  <div class="card tool-card">
+    <div class="tool-top"><span class="tool-logo">{{ icon('download', 'icon-lg') }}</span><div><h3>pip-audit</h3><p>Supply chain &middot; OWASP A03:2025</p></div></div>
+    <span class="status status-good">{{ icon('circle-check') }}{{ s.pip_audit.vulns }} known vulnerabilities</span>
+    <ul><li>All pinned dependencies checked against the PyPI advisory database. An outdated <code>dnspython</code> (2 CVEs) was found and fixed during the project.</li></ul>
+    <a class="btn btn-outline btn-sm" href="{{ url_for('report_file', name='pip-audit-report.txt') }}">{{ icon('download') }}Download</a>
+  </div>
+</div>
+
+<div class="card flush stack-top">
+  <div class="card-head"><h3>{{ icon('syringe') }}Live attack simulation: every check</h3></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>#</th><th>Category</th><th>Attack</th><th>Result</th></tr></thead>
+    <tbody>
+    {% for c in s.attack_sim.checks %}
+      <tr><td class="mono">{{ loop.index }}</td><td>{{ c.category }}</td><td class="wrap">{{ c.name }}</td>
+        <td>{% if c.passed %}<span class="status status-good">{{ icon('circle-check') }}Blocked</span>{% else %}<span class="status status-bad">{{ icon('circle-x') }}Failed</span>{% endif %}</td></tr>
+    {% else %}<tr><td colspan="4" class="empty">Run scripts/run_security_checks.sh --live to populate.</td></tr>{% endfor %}
+    </tbody></table></div>
+</div>
+{% endblock %}

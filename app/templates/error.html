@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}{{ title }} &middot; Secure Student Portal{% endblock %}
+{% block content %}
+<div class="error-wrap card">
+  <div class="err-code">{{ code }}</div>
+  <h2>{{ title }}</h2>
+  <p class="muted">{{ message }}</p>
+  <p class="small muted">{{ icon('shield-check') }} No technical details are shown here on purpose. They are recorded securely in the server logs.</p>
+  <a class="btn" href="{{ url_for('index') }}">{{ icon('arrow-right') }}Back to home</a>
+</div>
+{% endblock %}

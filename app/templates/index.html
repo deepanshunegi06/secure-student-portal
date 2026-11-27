@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block full %}
+<section class="hero">
+  <div class="grid-lines"></div>
+  <div class="hero-inner">
+    <div>
+      <span class="hero-pill"><b>Capstone</b> Secure Software Development</span>
+      <h1>Student registration &amp; login,<br><span class="grad">secure by design.</span></h1>
+      <p class="lead">A student portal where every input is allow-listed, every query is parameterised, every password is hashed with Argon2id and every attack is logged, verified by {{ summary.tests.passed }} automated tests, OWASP ZAP and SonarQube.</p>
+      <div class="hero-actions">
+        <a class="btn btn-lg" href="{{ url_for('lab.index') }}">{{ icon('flask-conical') }}Open the Security Lab</a>
+        {% if g.user %}
+          <a class="btn btn-lg btn-ghost-light" href="{{ url_for('profile.view') }}">{{ icon('user-round') }}My profile</a>
+        {% else %}
+          <a class="btn btn-lg btn-ghost-light" href="{{ url_for('auth.register') }}">{{ icon('user-plus') }}Create an account</a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="scorecard" aria-label="Security test results">
+      <h3>{{ icon('shield-check') }} Verified security scorecard</h3>
+      <div class="score-row"><span>{{ icon('list-checks') }}Automated tests</span><b>{{ summary.tests.passed }}/{{ summary.tests.passed + summary.tests.failed }} pass</b></div>
+      <div class="score-row"><span>{{ icon('bug') }}OWASP ZAP high-risk alerts</span><span class="score-ok">{{ icon('circle-check') }}{{ summary.zap.high }} found</span></div>
+      <div class="score-row"><span>{{ icon('gauge') }}SonarQube quality gate</span><span class="score-ok">{{ icon('circle-check') }}{{ summary.sonarqube.gate }} &middot; {{ summary.sonarqube.security_rating }}</span></div>
+      <div class="score-row"><span>{{ icon('syringe') }}Live attack simulation</span><b>{{ summary.attack_sim.passed }}/{{ summary.attack_sim.total }} blocked</b></div>
+      <div class="score-row"><span>{{ icon('package' if false else 'server') }}Vulnerable dependencies</span><span class="score-ok">{{ icon('circle-check') }}{{ summary.pip_audit.vulns }}</span></div>
+      <div class="score-row"><span>{{ icon('code-xml') }}Test coverage</span><b>{{ summary.tests.coverage }}%</b></div>
+      <a href="{{ url_for('report') }}" class="btn btn-block btn-ghost-light btn-sm" >View full test report {{ icon('arrow-right') }}</a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <span class="eyebrow">{{ icon('shield') }} OWASP Top 10 : 2025</span>
+    <h2>Every category of the latest OWASP Top 10, addressed</h2>
+    <p>The 2025 edition, built from data on more than 2.8 million applications, lists the most critical web-application risks. Here is how this portal handles each one.</p>
+  </div>
+  <div class="owasp-grid">
+    {% for code, title, how, ic in [
+      ('A01','Broken Access Control','No IDs in URLs (no IDOR), role-based admin area, mass-assignment blocked, safe redirects.','lock-keyhole'),
+      ('A02','Security Misconfiguration','Strict CSP, 9 security headers, debug off, no version banners, size limits.','server'),
+      ('A03','Supply Chain Failures','Pinned dependencies, pip-audit CVE scan: 0 known vulnerabilities.','download'),
+      ('A04','Cryptographic Failures','Argon2id (64 MiB, t=3), random salts, secret key never hard-coded.','key-round'),
+      ('A05','Injection','100% parameterised static SQL + allow-list validation + Jinja auto-escaping.','syringe'),
+      ('A06','Insecure Design','Threat-modelled flows: lockout, rate limits, re-auth for password change.','list-checks'),
+      ('A07','Authentication Failures','NIST 800-63B-4 passphrases, breach check, lockout, session revocation.','fingerprint'),
+      ('A08','Integrity Failures','Signed sessions + server-side registry; CSRF tokens on every form.','hash'),
+      ('A09','Logging & Alerting','Every security event to DB + JSON log; live monitoring dashboard.','activity'),
+      ('A10','Exceptional Conditions','Generic error pages, stack traces only in logs, fail-safe defaults.','triangle-alert'),
+    ] %}
+    <div class="owasp-card">
+      <span class="code">{{ code }}</span>
+      <h4>{{ title }}</h4>
+      <p>{{ how }}</p>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <span class="eyebrow">{{ icon('activity') }} Defence in depth</span>
+    <h2>What happens when you click &ldquo;Log in&rdquo;</h2>
+    <p>Eight independent layers. An attacker has to defeat all of them; we only need one to hold.</p>
+  </div>
+  <div class="pipeline">
+    {% for ic, t, d in [
+      ('gauge','Rate limit','10 attempts / min / IP'),
+      ('shield','CSRF check','Token must match session'),
+      ('list-checks','Validate','Allow-list email / roll no.'),
+      ('database','Lookup','Parameterised query'),
+      ('lock','Lockout check','5 fails, 15 min lock'),
+      ('key-round','Argon2id verify','Constant-time, salted'),
+      ('refresh-cw','New session','Fixation-proof, server-side'),
+      ('file-text','Audit log','DB + JSON log'),
+    ] %}
+    <div class="pipe-step"><div class="dot">{{ icon(ic, 'icon-lg') }}</div><b>{{ t }}</b><span>{{ d }}</span></div>
+    {% endfor %}
+  </div>
+</section>
+
+<div class="section">
+  <div class="cta-band">
+    <div>
+      <h2>See the attacks fail, live.</h2>
+      <p>SQL injection, brute force, XSS, CSRF and weak passwords, run side by side against vulnerable and secure code.</p>
+    </div>
+    <a class="btn btn-lg" href="{{ url_for('lab.index') }}">{{ icon('flask-conical') }}Launch Security Lab</a>
+  </div>
+</div>
+<div class="section"></div>
+{% endblock %}

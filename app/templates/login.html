@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, password_input %}
+{% block title %}Log in &middot; Secure Student Portal{% endblock %}
+{% block full %}
+<div class="auth-wrap">
+  {% with aside_title="Welcome back", aside_lead="Sign in with your college email or roll number." %}{% include "_auth_aside.html" %}{% endwith %}
+  <main class="auth-main">
+    <div class="auth-card">
+      {% include "_flashes.html" %}
+      <h2>Log in</h2>
+      <p class="sub">New here? <a href="{{ url_for('auth.register') }}">Create a student account</a></p>
+      <form method="post" action="{{ url_for('auth.login') }}" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+        <label>Email or roll number
+          <input name="identifier" value="{{ identifier }}" required maxlength="254" autocomplete="username" placeholder="you@college.edu or 21CSE00123">
+        </label>
+        {{ password_input('password', 'Password', 'current-password', {}) }}
+        <button type="submit" class="btn btn-lg btn-block">{{ icon('log-in') }}Log in securely</button>
+      </form>
+      <div class="explain">
+        <h4>{{ icon('info') }}Try to break it</h4>
+        <ul>
+          <li>Enter <code>' OR '1'='1</code> as the username: it's treated as plain text.</li>
+          <li>Get the password wrong 5 times: the account locks, and every attempt shows up on the monitoring dashboard.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

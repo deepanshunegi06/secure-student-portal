@@ -1,0 +1,13 @@
+{% from "_macros.html" import icon %}
+<aside class="auth-aside">
+  <div class="grid-lines"></div>
+  <span class="eyebrow">{{ icon('shield-check') }} Protected by design</span>
+  <h1>{{ aside_title }}</h1>
+  <p class="lead">{{ aside_lead }}</p>
+  <ul class="feature-list">
+    <li><span class="fi">{{ icon('key-round') }}</span><div><strong>Argon2id password hashing</strong><span>Memory-hard hashing with a random salt for every password. We never store or log the password itself.</span></div></li>
+    <li><span class="fi">{{ icon('lock') }}</span><div><strong>Brute-force lockout</strong><span>5 wrong attempts lock the account for 15 minutes, and logins are rate limited per IP.</span></div></li>
+    <li><span class="fi">{{ icon('timer') }}</span><div><strong>Automatic session timeout</strong><span>Signed out after {{ (config['PERMANENT_SESSION_LIFETIME'].total_seconds() // 60)|int }} minutes idle; sessions can be revoked server-side.</span></div></li>
+    <li><span class="fi">{{ icon('activity') }}</span><div><strong>Every attempt is audited</strong><span>Failed logins, lockouts and tampering are logged for the security team.</span></div></li>
+  </ul>
+</aside>

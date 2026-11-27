@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, field_error, password_input %}
+{% block title %}Register &middot; Secure Student Portal{% endblock %}
+{% block full %}
+<div class="auth-wrap">
+  {% with aside_title="Join the student portal", aside_lead="Every field is validated against a strict allow-list on the server. Client-side hints are only there to help you." %}{% include "_auth_aside.html" %}{% endwith %}
+  <main class="auth-main">
+    <div class="auth-card wide">
+      {% include "_flashes.html" %}
+      <h2>Create your account</h2>
+      <p class="sub">Already registered? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+      {% if errors.get('form') %}<div class="alert alert-danger">{{ icon('circle-x') }}<span>{{ errors['form'] }}</span></div>{% endif %}
+      <form method="post" action="{{ url_for('auth.register') }}" novalidate autocomplete="off" data-register-form>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="row">
+          <label>Full name
+            <input name="full_name" value="{{ form.get('full_name','') }}" required maxlength="60" pattern="[A-Za-z]+( [A-Za-z]+)*" autocomplete="name" placeholder="Asha Verma" {% if errors.get('full_name') %}class="is-invalid"{% endif %}>
+            <span class="field-hint">Letters and spaces only</span>
+            {{ field_error(errors, 'full_name') }}
+          </label>
+          <label>College email
+            <input name="email" type="email" value="{{ form.get('email','') }}" required maxlength="254" autocomplete="email" placeholder="asha@college.edu" {% if errors.get('email') %}class="is-invalid"{% endif %}>
+            {{ field_error(errors, 'email') }}
+          </label>
+        </div>
+        <div class="row">
+          <label>Roll number
+            <input name="roll_number" value="{{ form.get('roll_number','') }}" required minlength="10" maxlength="12" pattern="[A-Za-z0-9]{10,12}" placeholder="21CSE00123" {% if errors.get('roll_number') %}class="is-invalid"{% endif %}>
+            <span class="field-hint">10&ndash;12 letters or digits</span>
+            {{ field_error(errors, 'roll_number') }}
+          </label>
+          <label>Mobile (optional)
+            <input name="phone" value="{{ form.get('phone','') }}" maxlength="10" pattern="[6-9][0-9]{9}" inputmode="numeric" autocomplete="tel" placeholder="9876543210" {% if errors.get('phone') %}class="is-invalid"{% endif %}>
+            <span class="field-hint">10-digit Indian mobile</span>
+            {{ field_error(errors, 'phone') }}
+          </label>
+        </div>
+        <div class="row">
+          <label>Branch
+            <select name="branch" required {% if errors.get('branch') %}class="is-invalid"{% endif %}>
+              <option value="">Select&hellip;</option>
+              {% for b in branches %}<option value="{{ b }}" {% if form.get('branch')==b %}selected{% endif %}>{{ b }}</option>{% endfor %}
+            </select>
+            {{ field_error(errors, 'branch') }}
+          </label>
+          <label>Semester
+            <select name="semester" required {% if errors.get('semester') %}class="is-invalid"{% endif %}>
+              <option value="">Select&hellip;</option>
+              {% for s in semesters %}<option value="{{ s }}" {% if form.get('semester')==s|string %}selected{% endif %}>Semester {{ s }}</option>{% endfor %}
+            </select>
+            {{ field_error(errors, 'semester') }}
+          </label>
+          <label>Gender
+            <select name="gender" required {% if errors.get('gender') %}class="is-invalid"{% endif %}>
+              <option value="">Select&hellip;</option>
+              {% for gd in genders %}<option value="{{ gd }}" {% if form.get('gender')==gd %}selected{% endif %}>{{ gd }}</option>{% endfor %}
+            </select>
+            {{ field_error(errors, 'gender') }}
+          </label>
+        </div>
+        <div class="row">
+          {{ password_input('password', 'Password', 'new-password', errors, checklist=true) }}
+          {{ password_input('confirm_password', 'Confirm password', 'new-password', errors) }}
+        </div>
+        <button type="submit" class="btn btn-lg btn-block">{{ icon('user-plus') }}Create account</button>
+        <p class="small muted center">Password rules follow <b>NIST SP 800-63B-4</b> (2025): long passphrases, no forced symbols, and a breach check via HaveIBeenPwned k-anonymity, so your password never leaves the server.</p>
+      </form>
+    </div>
+  </main>
+</div>
+{% endblock %}

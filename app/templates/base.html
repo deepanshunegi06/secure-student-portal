@@ -1,0 +1,81 @@
+{% from "_macros.html" import icon %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Secure Student Portal{% endblock %}</title>
+  <link rel="preload" href="{{ url_for('static', filename='fonts/InterVariable.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+  {% block head %}{% endblock %}
+</head>
+<body data-logged-in="{{ '1' if g.user else '0' }}"
+      data-idle-seconds="{{ config['PERMANENT_SESSION_LIFETIME'].total_seconds()|int }}"
+      data-csrf="{{ csrf_token() }}"
+      data-ping-url="{{ url_for('session_ping') }}"
+      data-login-url="{{ url_for('auth.login') }}">
+  {% set ep = request.endpoint or '' %}
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="{{ url_for('index') }}">
+        <span class="brand-mark">{{ icon('shield-check') }}</span>
+        <span>Secure Student Portal<small>Capstone &middot; SSD</small></span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="{{ url_for('index') }}" class="{{ 'active' if ep == 'index' }}">{{ icon('layout-dashboard') }}Overview</a>
+        <a href="{{ url_for('lab.index') }}" class="{{ 'active' if ep.startswith('lab.') }}">{{ icon('flask-conical') }}Security Lab</a>
+        <a href="{{ url_for('report') }}" class="{{ 'active' if ep == 'report' }}">{{ icon('scan-search') }}Test Report</a>
+        {% if g.user and g.user['role'] == 'admin' %}
+          <a href="{{ url_for('admin.security_dashboard') }}" class="{{ 'active' if ep.startswith('admin.') }}">{{ icon('activity') }}Monitoring</a>
+        {% endif %}
+        {% if g.user %}
+          <a href="{{ url_for('profile.view') }}" class="{{ 'active' if ep.startswith('profile.') }}">{{ icon('user-round') }}My Profile</a>
+        {% endif %}
+      </nav>
+      <div class="nav-right">
+        {% if g.user %}
+          <span class="session-pill" id="session-pill" title="Automatic sign-out after inactivity">{{ icon('timer') }}<span id="session-left">--:--</span></span>
+          <span class="user-chip"><span class="avatar">{{ g.user['full_name'][:1] }}{{ (g.user['full_name'].split(' ')[-1])[:1] if ' ' in g.user['full_name'] else '' }}</span></span>
+          <form method="post" action="{{ url_for('auth.logout') }}" class="inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm btn-ghost-light">{{ icon('log-out') }}Logout</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}" class="btn btn-sm btn-ghost-light">{{ icon('log-in') }}Log in</a>
+          <a href="{{ url_for('auth.register') }}" class="btn btn-sm">{{ icon('user-plus') }}Register</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  {% block full %}
+  <main class="container {% block container_class %}{% endblock %}">
+    {% include "_flashes.html" %}
+    {% block content %}{% endblock %}
+  </main>
+  {% endblock %}
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>{{ icon('graduation-cap') }} Capstone Project &middot; Secure Software Development &middot; Flask + SQLite</span>
+      <span>Mapped to OWASP Top 10:2025 &middot; NIST SP 800-63B-4 &middot; OWASP ASVS</span>
+    </div>
+  </footer>
+
+  <div class="tooltip" id="tooltip" role="tooltip"></div>
+  {% if g.user %}
+  <div class="modal-backdrop" id="session-modal" role="dialog" aria-modal="true" aria-labelledby="session-modal-title">
+    <div class="modal">
+      <div class="ring">{{ icon('timer', 'icon-xl') }}</div>
+      <h3 id="session-modal-title">Your session is about to expire</h3>
+      <p class="muted">For your security you'll be signed out automatically after inactivity.</p>
+      <div class="count" id="session-modal-count">60</div>
+      <p class="muted small">seconds remaining</p>
+      <button class="btn btn-block" id="stay-signed-in">{{ icon('refresh-cw') }}Stay signed in</button>
+    </div>
+  </div>
+  {% endif %}
+</body>
+</html>

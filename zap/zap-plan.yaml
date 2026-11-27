@@ -1,0 +1,79 @@
+# OWASP ZAP Automation Framework plan
+# Run:  zap.sh -cmd -autorun zap/zap-plan.yaml   (app must be running on :5050)
+# Scan user "zapscan@college.edu" is a throw-away local test account created
+# by scripts/zap_scan.sh before the scan.
+env:
+  contexts:
+    - name: secure-student-portal
+      urls:
+        - http://127.0.0.1:5050
+      includePaths:
+        - http://127.0.0.1:5050.*
+      excludePaths:
+        - http://127.0.0.1:5050/logout.*        # don't log the scanner out
+        - http://127.0.0.1:5050/static/.*
+      authentication:
+        method: form
+        parameters:
+          loginPageUrl: http://127.0.0.1:5050/login
+          loginRequestUrl: http://127.0.0.1:5050/login
+          loginRequestBody: identifier={%username%}&password={%password%}&csrf_token=placeholder
+        verification:
+          method: poll
+          loggedInRegex: "My Profile"
+          loggedOutRegex: "Log in"
+          pollFrequency: 60
+          pollUnits: requests
+          pollUrl: http://127.0.0.1:5050/profile/
+      sessionManagement:
+        method: cookie
+      users:
+        - name: student
+          credentials:
+            username: zapscan@college.edu
+            password: zap scanner passphrase 2026
+  parameters:
+    failOnError: false
+    progressToStdout: true
+
+jobs:
+  - type: spider
+    parameters:
+      context: secure-student-portal
+      user: student
+      maxDuration: 3
+  - type: spider
+    name: spider-anon
+    parameters:
+      context: secure-student-portal
+      maxDuration: 2
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 5
+  - type: activeScan
+    parameters:
+      context: secure-student-portal
+      user: student
+      maxScanDurationInMins: 20
+      handleAntiCSRFTokens: true
+      threadPerHost: 2
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 5
+  - type: report
+    parameters:
+      template: traditional-html
+      reportDir: /Users/deepanshu.negi/Documents/Codex/2026-11-17/bro-give-me-a-prompt-for/claude-handoff/secure-student-portal/security-reports
+      reportFile: zap-report.html
+      reportTitle: "OWASP ZAP - Secure Student Portal"
+  - type: report
+    parameters:
+      template: traditional-md
+      reportDir: /Users/deepanshu.negi/Documents/Codex/2026-11-17/bro-give-me-a-prompt-for/claude-handoff/secure-student-portal/security-reports
+      reportFile: zap-report.md
+      reportTitle: "OWASP ZAP - Secure Student Portal"
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: /Users/deepanshu.negi/Documents/Codex/2026-11-17/bro-give-me-a-prompt-for/claude-handoff/secure-student-portal/security-reports
+      reportFile: zap-report.json

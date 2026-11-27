@@ -1,0 +1,51 @@
+Run started:2026-11-24 15:13:53.361986+00:00
+
+Test results:
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'Current password is incorrect.'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: app/profile.py:71:19
+70	        if not verify_password(g.user["password_hash"], current):
+71	            errors["current_password"] = "Current password is incorrect."
+72	            audit("PASSWORD_CHANGE_FAILED", user_id=g.user["id"], level=logging.WARNING)
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'New password must differ from the current one.'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: app/profile.py:78:23
+77	            if new and verify_password(g.user["password_hash"], new):
+78	                errors["new_password"] = "New password must differ from the current one."
+79	            elif new:
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'Passwords do not match.'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: app/validators.py:171:15
+170	    if password != (confirm or ""):
+171	        errors["confirm_password"] = "Passwords do not match."
+172	        return None
+
+--------------------------------------------------
+
+Code scanned:
+	Total lines of code: 1333
+	Total lines skipped (#nosec): 0
+	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 3
+
+Run metrics:
+	Total issues (by severity):
+		Undefined: 0
+		Low: 3
+		Medium: 0
+		High: 0
+	Total issues (by confidence):
+		Undefined: 0
+		Low: 0
+		Medium: 3
+		High: 0
+Files skipped (0):

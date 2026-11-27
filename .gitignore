@@ -1,0 +1,16 @@
+*.bak
+*.pyc
+.DS_Store
+.claude/
+.coverage
+.pytest_cache/
+.scannerwork/
+.venv/
+.venv312/
+__pycache__/
+coverage.xml
+docs/CREDENTIALS.md
+docs/build/_*.html
+docs/~$*
+instance/
+logs/

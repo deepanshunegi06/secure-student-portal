@@ -1,0 +1,36 @@
+{% macro icon(name, cls='') -%}
+<svg class="icon {{ cls }}" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#i-{{ name }}"></use></svg>
+{%- endmacro %}
+
+{% macro field_error(errors, name) -%}
+  {% if errors.get(name) %}<p class="field-error" id="{{ name }}-error">{{ icon('circle-x') }}{{ errors[name] }}</p>{% endif %}
+{%- endmacro %}
+
+{% macro password_input(name, label, autocomplete, errors, checklist=false, hint='') -%}
+<label>{{ label }}
+  <div class="input-wrap">
+    <input name="{{ name }}" type="password" required maxlength="128" {% if autocomplete == 'new-password' %}autocomplete="new-password"{% else %}autocomplete="current-password"{% endif %}
+           {% if errors.get(name) %}class="is-invalid" aria-invalid="true"{% endif %}
+           {% if checklist %}data-pw-check="{{ name }}"{% endif %}>
+    <button type="button" class="reveal" data-reveal aria-label="Show password">{{ icon('eye') }}</button>
+  </div>
+  {% if checklist %}
+    <div class="pw-meter" data-meter-for="{{ name }}" data-score="0"><span></span><span></span><span></span><span></span></div>
+    <div class="pw-label" data-meter-label-for="{{ name }}">Use a passphrase: 15+ characters, e.g. four random words</div>
+    <ul class="checklist" data-checklist-for="{{ name }}">
+      <li data-rule="len">{{ icon('circle-check', 'i-ok') }}{{ icon('circle', 'i-no') }}At least 15 characters</li>
+      <li data-rule="common">{{ icon('circle-check', 'i-ok') }}{{ icon('circle', 'i-no') }}Not a common password (38k-entry blocklist)</li>
+      <li data-rule="personal">{{ icon('circle-check', 'i-ok') }}{{ icon('circle', 'i-no') }}Does not contain your name or email</li>
+      <li data-rule="breach">{{ icon('circle-check', 'i-ok') }}{{ icon('circle', 'i-no') }}Not found in known data breaches (checked on submit)</li>
+    </ul>
+  {% endif %}
+  {% if hint %}<span class="field-hint">{{ hint }}</span>{% endif %}
+  {{ field_error(errors, name) }}
+</label>
+{%- endmacro %}
+
+{% macro event_badge(t) -%}
+  {% set bad = t in ('LOGIN_FAILED','ACCOUNT_LOCKED','LOGIN_BLOCKED_LOCKED','TAMPERING_DETECTED','CSRF_REJECTED','RATE_LIMITED','ACCESS_DENIED','PASSWORD_CHANGE_FAILED','REGISTER_REJECTED') %}
+  {% set good = t in ('LOGIN_SUCCESS','REGISTER_SUCCESS','PASSWORD_CHANGED','PROFILE_UPDATED') %}
+  <span class="ev {{ 'ev-bad' if bad else ('ev-good' if good else 'ev-neutral') }}">{{ icon('shield-alert' if bad else ('circle-check' if good else 'info')) }}{{ t }}</span>
+{%- endmacro %}

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, event_badge %}
+{% block title %}My Profile &middot; Secure Student Portal{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="profile-hero">
+    <span class="avatar avatar-xl">{{ user['full_name'][:1] }}{{ (user['full_name'].split(' ')[-1])[:1] if ' ' in user['full_name'] else '' }}</span>
+    <div>
+      <span class="eyebrow">{{ icon('graduation-cap') }} {{ user['role']|title }} profile</span>
+      <h2>{{ user['full_name'] }}</h2>
+      <p>{{ user['branch'] }} &middot; Semester {{ user['semester'] }} &middot; <span class="badge">{{ user['role'] }}</span></p>
+    </div>
+  </div>
+  <div class="hero-actions">
+    <a class="btn" href="{{ url_for('profile.edit') }}">{{ icon('user-round') }}Edit profile</a>
+    <a class="btn btn-outline" href="{{ url_for('profile.change_password') }}">{{ icon('key-round') }}Change password</a>
+  </div>
+</div>
+
+<div class="grid grid-3">
+  <div class="card span-2">
+    <div class="card-head"><h3>{{ icon('id-card') }}Personal details</h3><span class="muted small">Email, roll number and gender are locked</span></div>
+    <dl class="kv">
+      <div>{{ icon('mail') }}<span><dt>Email</dt><dd>{{ user['email'] }}</dd></span></div>
+      <div>{{ icon('id-card') }}<span><dt>Roll number</dt><dd class="mono">{{ user['roll_number'] }}</dd></span></div>
+      <div>{{ icon('book-open') }}<span><dt>Branch</dt><dd>{{ user['branch'] }}</dd></span></div>
+      <div>{{ icon('calendar') }}<span><dt>Semester</dt><dd>{{ user['semester'] }}</dd></span></div>
+      <div>{{ icon('user-round') }}<span><dt>Gender</dt><dd>{{ user['gender'] }}</dd></span></div>
+      <div>{{ icon('phone') }}<span><dt>Mobile</dt><dd>{{ user['phone'] or 'Not provided' }}</dd></span></div>
+      <div>{{ icon('sparkles') }}<span><dt>Member since</dt><dd>{{ user['created_at'][:10] }}</dd></span></div>
+      <div>{{ icon('clock') }}<span><dt>Last login (UTC)</dt><dd>{{ (user['last_login_at'] or '—')[:16]|replace('T', ' ') }}</dd></span></div>
+    </dl>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h3>{{ icon('shield-check') }}Account security</h3></div>
+    <div class="sec-item"><span>{{ icon('key-round') }}Password hashing</span><span class="status status-good">{{ icon('circle-check') }}Argon2id</span></div>
+    <div class="sec-item"><span>{{ icon('shield-alert') }}Failed logins since last login</span>
+      {% if failed_since_login %}<span class="status status-warn">{{ icon('triangle-alert') }}{{ failed_since_login }}</span>{% else %}<span class="status status-good">{{ icon('circle-check') }}None</span>{% endif %}
+    </div>
+    <div class="sec-item"><span>{{ icon('monitor-smartphone') }}Active sessions</span><b>{{ sessions|length }}</b></div>
+    <div class="sec-item"><span>{{ icon('timer') }}Idle timeout</span><b>{{ (config['PERMANENT_SESSION_LIFETIME'].total_seconds() // 60)|int }} min</b></div>
+    {% if sessions|length > 1 %}
+    <form method="post" action="{{ url_for('profile.sign_out_others') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-outline btn-sm btn-block">{{ icon('log-out') }}Sign out all other devices</button>
+    </form>
+    {% endif %}
+  </div>
+
+  <div class="card span-2 flush">
+    <div class="card-head"><h3>{{ icon('monitor-smartphone') }}Where you're signed in</h3></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Device</th><th>IP address</th><th>Signed in (UTC)</th><th></th></tr></thead>
+        <tbody>
+        {% for s in sessions %}
+          <tr><td class="wrap small">{{ s['user_agent'][:70] or 'Unknown' }}</td><td class="mono">{{ s['ip'] }}</td><td class="mono">{{ s['created_at'][:16]|replace('T',' ') }}</td>
+            <td>{% if s['sid'] == current_sid %}<span class="chip chip-good">{{ icon('circle-check') }}This device</span>{% endif %}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h3>{{ icon('activity') }}Recent account activity</h3></div>
+    <ul class="timeline">
+      {% for e in activity %}
+        {% set bad = e['event_type'] in ('LOGIN_FAILED','ACCOUNT_LOCKED','LOGIN_BLOCKED_LOCKED','TAMPERING_DETECTED','PASSWORD_CHANGE_FAILED','ACCESS_DENIED','CSRF_REJECTED') %}
+        <li><span class="tl-icon {{ 'tl-bad' if bad else 'tl-good' }}">{{ icon('shield-alert' if bad else 'circle-check') }}</span>
+          <span class="tl-body"><b>{{ e['event_type']|replace('_',' ')|title }}</b><span class="muted small mono">{{ e['ip'] }}</span></span>
+          <time>{{ e['ts'][5:16]|replace('T',' ') }}</time></li>
+      {% else %}
+        <li class="muted">No activity yet.</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}
